@@ -1,0 +1,10 @@
+{
+  "Name": "Posable Chains",
+  "ModelChara": 429,
+  "Links": "nf_chain_{1-45}_r; nf_chain_{1-45}_l",
+  "Hidden": "nf_chain_root_r, nf_chain_root_l, nf_chain_{46-47}_r, nf_chain_{46-47}_l",
+  "Mods": [
+    { "Directory": "Cawo&Noffs Posable Chains - PART 1" },
+    { "Directory": "C&N's Posable Chains (Textures) - Part 2", "Options": { "Installer": [ "Silver I" ] } }
+  ]
+}

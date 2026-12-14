@@ -1,0 +1,70 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Download Dalamud
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri https://goatcorp.github.io/dalamud-distrib/latest.zip -OutFile dalamud.zip
+          Expand-Archive -Force dalamud.zip "$env:AppData\XIVLauncher\addon\Hooks\dev"
+
+      - name: Set version
+        id: version
+        shell: pwsh
+        run: |
+          $ver = if ("${{ github.ref_type }}" -eq "tag") { "${{ github.ref_name }}".TrimStart('v') } else { "0.0.0.0" }
+          echo "version=$ver" >> $env:GITHUB_OUTPUT
+
+      - name: Build
+        run: dotnet build Leash/Leash.csproj -c Release -p:Version=${{ steps.version.outputs.version }}
+
+      - name: Stage archive
+        shell: pwsh
+        run: |
+          $packages = @(Get-ChildItem -LiteralPath Leash/bin/Release -Recurse -Filter latest.zip)
+          if ($packages.Count -ne 1) { throw "Expected one Dalamud package, found $($packages.Count)." }
+          Copy-Item -LiteralPath $packages[0].FullName -Destination LeashPlugin.zip
+
+      - name: Create GitHub Release
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" LeashPlugin.zip --verify-tag --generate-notes
+
+      - name: Update DalamudPlugins repo
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          git clone https://x-access-token:${{ secrets.PLUGINS_REPO_TOKEN }}@github.com/twelvehouse/DalamudPlugins.git dalamud-plugins
+          New-Item -ItemType Directory -Force -Path dalamud-plugins/plugins/LeashPlugin | Out-Null
+          Copy-Item LeashPlugin.zip dalamud-plugins/plugins/LeashPlugin/latest.zip
+          Set-Location dalamud-plugins
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add plugins/LeashPlugin/latest.zip
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m "chore: update LeashPlugin ${{ github.ref_name }}"
+            git push
+          }

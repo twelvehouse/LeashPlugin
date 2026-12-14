@@ -1,0 +1,15 @@
+{
+  "Author": "twelvehouse",
+  "RepoUrl": "https://github.com/twelvehouse/LeashPlugin",
+  "Name": "LeashPlugin",
+  "InternalName": "LeashPlugin",
+  "Punchline": "leash(ed by) anyone, anywhere",
+  "Description": "leash(ed by) anyone, anywhere\nNeeds Penumbra and a posable chain mod.",
+  "ApplicableVersion": "any",
+  "Tags": [ "leash", "chain", "rp", "gpose", "physics" ],
+  "DalamudApiLevel": 15,
+  "LoadRequiredState": 0,
+  "LoadSync": false,
+  "CanUnloadAsync": false,
+  "LoadPriority": 0
+}
