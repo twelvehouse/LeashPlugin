@@ -1,6 +1,7 @@
 {
   "Author": "twelvehouse",
   "RepoUrl": "https://github.com/twelvehouse/LeashPlugin",
+  "IconUrl": "https://raw.githubusercontent.com/twelvehouse/LeashPlugin/main/images/icon.png",
   "Name": "LeashPlugin",
   "InternalName": "LeashPlugin",
   "Punchline": "leash(ed by) anyone, anywhere",
